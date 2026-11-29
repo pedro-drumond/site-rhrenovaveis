@@ -180,11 +180,16 @@ table { border-collapse: collapse; width: 100%; }
 </div>
 <script>
 /* ===================== PREMISSAS FIXAS ===================== */
-const RAMPA = [50, 120, 250];        // venda do vendedor: 1º, 2º e 3º mês em diante (R$ mil)
-const CUSTO_CONSULTOR = 10;          // R$ mil/mês
+const RAMPA_FAB = [50, 150, 300];    // venda do Fabrício: 1º, 2º e 3º mês em diante (R$ mil)
+const RAMPA_CLOSER = [50, 100, 150]; // venda do closer (varejo): 1º, 2º e 3º mês em diante
+const RAMPA_CONS = [50, 120, 250];   // venda do consultor comercial (projetos maiores)
+const CUSTO_CLOSER = 8;              // R$ mil/mês
+const CUSTO_CONS = 12;               // R$ mil/mês
+const MES_CONS = 9;                  // consultor comercial entra no mês 9 (set)
+const MES_1O_CLOSER = 2;             // mês 1 só Pedro e Fabrício; closers a partir do mês 2
 const FORMA = [[50,150,300],[400,500,600],[680,730,790],[870,930,1000]]; // formato do crescimento dentro do quarter
 const APOIO = [                      // equipe de apoio e estrutura fixas por etapa: [item, grupo, R$ mil, mês início, mês fim]
-  ["Assistente comercial 1", "comercial", 3, 1, 12],
+  ["Assistente comercial 1", "comercial", 3, 2, 12],
   ["Assistente administrativo / pós-venda", "comercial", 3, 4, 12],
   ["Supervisor de obras (gerente de projetos)", "obras", 8, 4, 12],
   ["Assistente comercial 2", "comercial", 3, 7, 12],
@@ -218,16 +223,18 @@ function modelo(c) {
   const qs = [c.q1, c.q2, c.q3, c.q4];
   const fat = [];
   qs.forEach((tot, q) => { const f = FORMA[q], s = f[0] + f[1] + f[2]; f.forEach(v => fat.push(tot * v / s)); });
-  const venda = k => k < 0 ? 0 : RAMPA[Math.min(k, 2)];
-  // engenharia reversa: Fabrício vende desde o mês 1; contrata consultor quando falta capacidade
-  const hires = [];
-  const cap = m => venda(m) + hires.reduce((a, h) => a + venda(m - h), 0);
-  for (let m = 0; m < 12; m++) { let g = 0; while (cap(m) < fat[m] - 1e-6 && g++ < 50) hires.push(Math.max(0, m - 2)); }
+  const venda = (R, k) => k < 0 ? 0 : R[Math.min(k, 2)];
+  // engenharia reversa: Fabrício vende desde o mês 1 e o consultor comercial entra no mês 9;
+  // contrata closer (a partir do mês 2) quando falta capacidade
+  const hires = [], h0 = MES_1O_CLOSER - 1;
+  const cap = m => venda(RAMPA_FAB, m) + venda(RAMPA_CONS, m - (MES_CONS - 1)) + hires.reduce((a, h) => a + venda(RAMPA_CLOSER, m - h), 0);
+  for (let m = h0; m < 12; m++) { let g = 0; while (cap(m) < fat[m] - 1e-6 && g++ < 50) hires.push(Math.max(h0, m - 2)); }
   hires.sort((a, b) => a - b);
   const itens = [
     ["Fabrício — diretor comercial e vendedor", "gestao", c.fabricio, 1, 12],
     ["Pedro — tecnologia, pessoas e governança", "gestao", c.pedro, 1, 12],
-    ...hires.map((h, i) => [`Consultor ${i + 1}`, "comercial", CUSTO_CONSULTOR, h + 1, 12]),
+    ["Consultor comercial (projetos maiores)", "comercial", CUSTO_CONS, MES_CONS, 12],
+    ...hires.map((h, i) => [`Closer ${i + 1} (varejo)`, "comercial", CUSTO_CLOSER, h + 1, 12]),
     ...APOIO,
     ["Aluguel + escritório", "estrutura", c.aluguel, 4, 12],
   ];
@@ -240,7 +247,7 @@ function modelo(c) {
   const minS = Math.min(...saldo, 0), minM = saldo.indexOf(Math.min(...saldo));
   const Q = [0, 1, 2, 3].map(q => {
     const r = [3*q, 3*q+1, 3*q+2], F = r.reduce((a, i) => a + fat[i], 0), D = r.reduce((a, i) => a + desp[i], 0);
-    return { fat: F, desp: D, mg: mg * F, res: mg * F - D, caixa: saldo[3*q+2], fixo: fixo[3*q],
+    return { fat: F, desp: D, mg: mg * F, res: mg * F - D, caixa: saldo[3*q+2], fixo: fixo[3*q+2],
              cons: hires.filter(h => h <= 3*q+2).length, novos: hires.filter(h => h >= 3*q && h <= 3*q+2) };
   });
   const ano = { fat: fat.reduce((a, b) => a + b, 0), desp: desp.reduce((a, b) => a + b, 0) };
@@ -301,7 +308,7 @@ function paginas(M, nome) {
   document.getElementById("cenName").textContent = nome;
   document.getElementById("cenName2").textContent = nome;
   document.getElementById("kpis").innerHTML = `
-   <div class="kpi"><div class="l">Faturamento 2027</div><div class="v">${mi(M.ano.fat)}</div><div class="d">${M.hires.length + 1} vendedores no fim do ano</div></div>
+   <div class="kpi"><div class="l">Faturamento 2027</div><div class="v">${mi(M.ano.fat)}</div><div class="d">${M.hires.length + 2} vendedores no fim do ano</div></div>
    <div class="kpi"><div class="l">Margem de contribuição (${fmt(M.c.margem)}%)</div><div class="v">${mi(M.ano.mg)}</div><div class="d">líquida de impostos</div></div>
    <div class="kpi"><div class="l">Despesas operacionais</div><div class="v">${mi(M.ano.desp)}</div><div class="d">equipe, estrutura e marketing</div></div>
    <div class="kpi g"><div class="l">Resultado do ano</div><div class="v">${mi(M.ano.res)}</div></div>
@@ -311,7 +318,7 @@ function paginas(M, nome) {
   tabela(document.getElementById("qt1"), M);
 
   const fixos = [
-    ["Pedro e Fabrício (gerente e vendedor) com 1 assistente comercial", "Cowork e carro", "Estruturação do escritório e do ponto de eletromobilidade", "Rede de instaladores homologados e supervisão das obras"],
+    ["Mês 1 só Pedro e Fabrício (gerente e vendedor)", "Assistente comercial 1 (entra em fev)", "Cowork e carro", "Estruturação do escritório e do ponto de eletromobilidade", "Rede de instaladores homologados e supervisão das obras"],
     ["Escritório e ponto de eletromobilidade em operação", "Assistente administrativo / pós-venda", "Supervisor de obras (gerente de projetos)"],
     ["Assistente comercial 2", "Assistente de obras"],
     [],
@@ -319,12 +326,13 @@ function paginas(M, nome) {
   const titulos = ["Etapa 1 · início enxuto", "Etapa 2 · escritório presencial", "Etapa 3 · reforço comercial e de obras", "Etapa 4 · equipe completa"];
   document.getElementById("etapas").innerHTML = M.Q.map((q, i) => {
     const novos = M.hires.map((h, k) => [h, k]).filter(([h]) => h >= 3 * i && h <= 3 * i + 2)
-                         .map(([h, k]) => `Consultor ${k + 1} (entra em ${MESES[h]})`);
+                         .map(([h, k]) => `Closer ${k + 1} (entra em ${MESES[h]})`);
     const lis = [...fixos[i], ...novos];
-    if (i === 3) lis.push(`Fabrício + ${q.cons} consultores`);
+    if (Math.floor((MES_CONS - 1) / 3) === i) lis.push(`Consultor comercial, projetos maiores (entra em ${MESES[MES_CONS - 1]})`);
+    if (i === 3) lis.push(`Fabrício + consultor + ${q.cons} closers`);
     return `<div class="card etapa"><div class="eh"><span class="q">${QN[i]}</span><span>${titulos[i]}</span></div>
       <ul>${lis.map(t => `<li>${t}</li>`).join('')}</ul>
-      <div class="ef"><div><span>Faturamento</span><b>${mi(q.fat)}</b></div><div><span>Custo fixo/mês</span><b>R$ ${num(q.fixo)} mil</b></div></div></div>`;
+      <div class="ef"><div><span>Faturamento</span><b>${mi(q.fat)}</b></div><div><span>Custo fixo/mês (fim)</span><b>R$ ${num(q.fixo)} mil</b></div></div></div>`;
   }).join('');
 
   // página 2: quem entra e quando, por quarter
@@ -348,8 +356,10 @@ function paginas(M, nome) {
     + `<div class="gr"><i style="background:#c9d6cf"></i><span>Marketing</span><b>R$ ${fmt(M.mkt.reduce((a, b) => a + b, 0))} mil</b></div>`
     + `<div class="gr tot"><span>Total no ano</span><b>R$ ${fmt(M.ano.desp)} mil</b></div>`;
   document.getElementById("premissas").innerHTML = [
-    `Cada vendedor (Fabrício e consultores) vende 50, 120 e depois 250 mil por mês.`,
-    `Consultor: R$ ${CUSTO_CONSULTOR} mil, com comissão incluída. Entra quando a meta exige.`,
+    `Fabrício vende ${RAMPA_FAB.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil por mês.`,
+    `Closer (varejo): R$ ${CUSTO_CLOSER} mil, vende ${RAMPA_CLOSER.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil por mês. Entra quando a meta exige.`,
+    `Consultor comercial (projetos maiores): R$ ${CUSTO_CONS} mil, entra em ${MESES[MES_CONS - 1]} e vende ${RAMPA_CONS.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil.`,
+    `Custos com comissão incluída.`,
     `Recebimento no mês seguinte à venda.`,
     `Investimento inicial de R$ ${fmt(M.c.invest)} mil no mês 2, para obras e móveis do escritório.`,
   ].map(t => `<li>${t}</li>`).join('');
