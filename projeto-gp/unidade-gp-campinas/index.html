@@ -60,7 +60,7 @@ button.apply:hover { background: #245a19; }
 .kpi.red { background: #fcebeb; } .kpi.red .v, .kpi.red .l, .kpi.red .d { color: #a32d2d; }
 .card { border: .5pt solid #d5dcdf; border-radius: 2mm; padding: 3mm 3.8mm; display: flex; flex-direction: column; min-height: 0; background: #fff; }
 .card h2 { font-size: 10pt; color: #0B1F2A; margin: 0 0 2mm; }
-.r2 { grid-template-columns: 1.15fr 1fr; flex: 1.2; }
+.r2 { grid-template-columns: 1.15fr 1fr; flex: 1; }
 .r3 { grid-template-columns: repeat(4, 1fr); flex: 1; }
 .chart { flex: 1; min-height: 0; } .chart svg { width: 100%; height: 100%; display: block; }
 .cleg { display: flex; gap: 5mm; font-size: 7.8pt; color: #4a4a48; margin-bottom: 1mm; }
@@ -79,7 +79,7 @@ table { border-collapse: collapse; width: 100%; }
 .qt tr.cx td { background: #e3effb; color: #0c447c; font-weight: 700; border-bottom: .5pt solid #fff; }
 .qt tr.cx td:last-child { background: #d2e5f8; }
 .qnote { color: #5f6b70; font-size: 7.4pt; margin-top: auto; padding-top: 2mm; }
-.etapa ul { margin: 0; padding-left: 4mm; flex: 1; } .etapa li { margin: 0 0 1.2mm; } .etapa li::marker { color: #3e9b2f; }
+.etapa ul { margin: 0; padding-left: 4mm; flex: 1; line-height: 1.5; } .etapa li { margin: 0 0 1.4mm; } .etapa li::marker { color: #3e9b2f; }
 .eh { display: flex; align-items: center; gap: 2.5mm; font-weight: 700; color: #0B1F2A; font-size: 9.2pt; margin-bottom: 2mm; }
 .eh .q { background: #0B1F2A; color: #89e800; border-radius: 1.5mm; padding: .6mm 2mm; font-size: 8.6pt; }
 .ef { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; border-top: .5pt solid #e4eaed; padding-top: 2mm; }
@@ -88,7 +88,7 @@ table { border-collapse: collapse; width: 100%; }
 .gantt th { background: #0B1F2A; color: #fff; font-weight: 700; font-size: 8pt; padding: 1.8mm 0; text-align: center; }
 .gantt th.l, .gantt td.l { text-align: left; padding-left: 2.5mm; width: 36%; }
 .gantt th.v, .gantt td.v { width: 10%; text-align: center; }
-.gantt td { border-bottom: .5pt solid #e4eaed; padding: .55mm 1.2mm; text-align: center; }
+.gantt td { border-bottom: .5pt solid #e4eaed; padding: .35mm 1.2mm; text-align: center; }
 .gantt td .bar { height: 3.6mm; border-radius: .8mm; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 7.6pt; font-weight: 700; }
 .gantt tr.mk td { color: #2c6e1f; font-size: 8pt; }
 .gantt tr.tot td { background: #0B1F2A; color: #fff; font-weight: 700; padding: 1.4mm 1.2mm; border: none; }
@@ -99,7 +99,7 @@ table { border-collapse: collapse; width: 100%; }
 .gr i { width: 3mm; height: 3mm; border-radius: .6mm; }
 .gr b { color: #0B1F2A; }
 .gr.tot { grid-template-columns: 1fr auto; border-bottom: none; font-weight: 700; padding-top: 2mm; }
-.card ul.p { margin: 0; padding-left: 4mm; } .card ul.p li { margin: 0 0 1.6mm; } .card ul.p li::marker { color: #3e9b2f; }
+.card ul.p { margin: 0; padding-left: 4mm; line-height: 1.5; } .card ul.p li { margin: 0 0 1.6mm; } .card ul.p li::marker { color: #3e9b2f; }
 .green { background: #f4f8f2; border-color: #cfe3c6; } .green h2 { color: #2c6e1f; }
 </style>
 </head>
@@ -181,13 +181,10 @@ table { border-collapse: collapse; width: 100%; }
 <script>
 /* ===================== PREMISSAS FIXAS ===================== */
 const RAMPA_FAB = [50, 150, 300];    // venda do Fabrício: 1º, 2º e 3º mês em diante (R$ mil)
-const RAMPA_CLOSER = [50, 100, 150]; // venda do closer (varejo): 1º, 2º e 3º mês em diante
-const RAMPA_CONS = [50, 120, 250];   // venda do consultor comercial (projetos maiores)
+const RAMPA_CLOSER = [30, 60, 120, 150]; // venda do closer (varejo): 1º, 2º, 3º e 4º mês em diante
 const CUSTO_CLOSER = 8;              // R$ mil/mês
-const CUSTO_CONS = 12;               // R$ mil/mês
-const MES_CONS = 9;                  // consultor comercial entra no mês 9 (set)
 const MES_1O_CLOSER = 2;             // mês 1 só Pedro e Fabrício; closers a partir do mês 2
-const FORMA = [[50,150,300],[400,500,600],[680,730,790],[870,930,1000]]; // formato do crescimento dentro do quarter
+const FORMA = [[50,180,390],[480,600,690],[780,870,900],[930,960,1020]]; // formato do crescimento dentro do quarter
 const APOIO = [                      // equipe de apoio e estrutura fixas por etapa: [item, grupo, R$ mil, mês início, mês fim]
   ["Assistente comercial 1", "comercial", 3, 2, 12],
   ["Assistente administrativo / pós-venda", "comercial", 3, 4, 12],
@@ -202,7 +199,7 @@ const MES_INVEST = 2;                // investimento inicial no mês 2 (Q1)
 const CORES = {gestao: "#0B1F2A", comercial: "#2a78d6", obras: "#3e9b2f", estrutura: "#8a96a0"};
 
 /* ===================== CENÁRIO ORIGINAL ===================== */
-const ORIGINAL = { q1: 600, q2: 1500, q3: 2400, q4: 3000, margem: 22, fabricio: 14, pedro: 7,
+const ORIGINAL = { q1: 620, q2: 1770, q3: 2550, q4: 2910, margem: 20, fabricio: 14, pedro: 7,
                    aluguel: 8, mktPct: 1, mktMin: 1, invest: 20 };
 const FATOR = { cons: 0.7, base: 1, otim: 1.5 };
 const NOMES = { cons: "Cenário conservador", base: "Cenário base", otim: "Cenário otimista", custom: "Cenário personalizado" };
@@ -223,17 +220,24 @@ function modelo(c) {
   const qs = [c.q1, c.q2, c.q3, c.q4];
   const fat = [];
   qs.forEach((tot, q) => { const f = FORMA[q], s = f[0] + f[1] + f[2]; f.forEach(v => fat.push(tot * v / s)); });
-  const venda = (R, k) => k < 0 ? 0 : R[Math.min(k, 2)];
-  // engenharia reversa: Fabrício vende desde o mês 1 e o consultor comercial entra no mês 9;
-  // contrata closer (a partir do mês 2) quando falta capacidade
+  const venda = (R, k) => k < 0 ? 0 : R[Math.min(k, R.length - 1)];
+  // engenharia reversa: Fabrício vende desde o mês 1 e fica com os projetos maiores;
+  // closers a partir do mês 2, contratados o mais tarde possível para cobrir a meta de cada mês
   const hires = [], h0 = MES_1O_CLOSER - 1;
-  const cap = m => venda(RAMPA_FAB, m) + venda(RAMPA_CONS, m - (MES_CONS - 1)) + hires.reduce((a, h) => a + venda(RAMPA_CLOSER, m - h), 0);
-  for (let m = h0; m < 12; m++) { let g = 0; while (cap(m) < fat[m] - 1e-6 && g++ < 50) hires.push(Math.max(h0, m - 2)); }
+  const cap = m => venda(RAMPA_FAB, m) + hires.reduce((a, h) => a + venda(RAMPA_CLOSER, m - h), 0);
+  for (let m = h0; m < 12; m++) {
+    let g = 0;
+    while (cap(m) < fat[m] - 1e-6 && g++ < 50) {
+      const falta = fat[m] - cap(m);
+      let k = RAMPA_CLOSER.findIndex(v => v >= falta - 1e-6);
+      if (k < 0) k = RAMPA_CLOSER.length - 1;
+      hires.push(Math.max(h0, m - k));
+    }
+  }
   hires.sort((a, b) => a - b);
   const itens = [
     ["Fabrício — diretor comercial e vendedor", "gestao", c.fabricio, 1, 12],
     ["Pedro — tecnologia, pessoas e governança", "gestao", c.pedro, 1, 12],
-    ["Consultor comercial (projetos maiores)", "comercial", CUSTO_CONS, MES_CONS, 12],
     ...hires.map((h, i) => [`Closer ${i + 1} (varejo)`, "comercial", CUSTO_CLOSER, h + 1, 12]),
     ...APOIO,
     ["Aluguel + escritório", "estrutura", c.aluguel, 4, 12],
@@ -258,7 +262,7 @@ function modelo(c) {
 /* ===================== FORMATAÇÃO ===================== */
 const fmt = (v, d = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const num = v => fmt(v, Math.round(v * 10) % 10 ? 1 : 0);
-const mi = v => Math.abs(v) >= 1000 ? `R$ ${fmt(v / 1000, 1)} mi` : `R$ ${fmt(v)} mil`;
+const mi = v => Math.abs(v) >= 1000 ? `R$ ${fmt(v / 1000, Math.round(Math.abs(v) / 10) % 10 ? 2 : 1)} mi` : `R$ ${fmt(v)} mil`;
 const QN = ["Q1", "Q2", "Q3", "Q4"];
 const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 
@@ -308,7 +312,7 @@ function paginas(M, nome) {
   document.getElementById("cenName").textContent = nome;
   document.getElementById("cenName2").textContent = nome;
   document.getElementById("kpis").innerHTML = `
-   <div class="kpi"><div class="l">Faturamento 2027</div><div class="v">${mi(M.ano.fat)}</div><div class="d">${M.hires.length + 2} vendedores no fim do ano</div></div>
+   <div class="kpi"><div class="l">Faturamento 2027</div><div class="v">${mi(M.ano.fat)}</div><div class="d">${M.hires.length + 1} vendedores no fim do ano</div></div>
    <div class="kpi"><div class="l">Margem de contribuição (${fmt(M.c.margem)}%)</div><div class="v">${mi(M.ano.mg)}</div><div class="d">líquida de impostos</div></div>
    <div class="kpi"><div class="l">Despesas operacionais</div><div class="v">${mi(M.ano.desp)}</div><div class="d">equipe, estrutura e marketing</div></div>
    <div class="kpi g"><div class="l">Resultado do ano</div><div class="v">${mi(M.ano.res)}</div></div>
@@ -318,7 +322,7 @@ function paginas(M, nome) {
   tabela(document.getElementById("qt1"), M);
 
   const fixos = [
-    ["Mês 1 só Pedro e Fabrício (gerente e vendedor)", "Assistente comercial 1 (entra em fev)", "Cowork e carro", "Estruturação do escritório e do ponto de eletromobilidade", "Rede de instaladores homologados e supervisão das obras"],
+    ["Mês 1 só Pedro e Fabrício", "Assistente comercial 1 (entra em fev)", "Cowork e carro", "Montagem do escritório e do ponto de recarga", "Rede de instaladores e supervisão das obras"],
     ["Escritório e ponto de eletromobilidade em operação", "Assistente administrativo / pós-venda", "Supervisor de obras (gerente de projetos)"],
     ["Assistente comercial 2", "Assistente de obras"],
     [],
@@ -328,8 +332,7 @@ function paginas(M, nome) {
     const novos = M.hires.map((h, k) => [h, k]).filter(([h]) => h >= 3 * i && h <= 3 * i + 2)
                          .map(([h, k]) => `Closer ${k + 1} (entra em ${MESES[h]})`);
     const lis = [...fixos[i], ...novos];
-    if (Math.floor((MES_CONS - 1) / 3) === i) lis.push(`Consultor comercial, projetos maiores (entra em ${MESES[MES_CONS - 1]})`);
-    if (i === 3) lis.push(`Fabrício + consultor + ${q.cons} closers`);
+    if (i === 3) lis.push(`Fabrício + ${q.cons} closers`);
     return `<div class="card etapa"><div class="eh"><span class="q">${QN[i]}</span><span>${titulos[i]}</span></div>
       <ul>${lis.map(t => `<li>${t}</li>`).join('')}</ul>
       <div class="ef"><div><span>Faturamento</span><b>${mi(q.fat)}</b></div><div><span>Custo fixo/mês (fim)</span><b>R$ ${num(q.fixo)} mil</b></div></div></div>`;
@@ -356,9 +359,8 @@ function paginas(M, nome) {
     + `<div class="gr"><i style="background:#c9d6cf"></i><span>Marketing</span><b>R$ ${fmt(M.mkt.reduce((a, b) => a + b, 0))} mil</b></div>`
     + `<div class="gr tot"><span>Total no ano</span><b>R$ ${fmt(M.ano.desp)} mil</b></div>`;
   document.getElementById("premissas").innerHTML = [
-    `Fabrício vende ${RAMPA_FAB.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil por mês.`,
+    `Fabrício vende ${RAMPA_FAB.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil por mês e fica com os projetos maiores.`,
     `Closer (varejo): R$ ${CUSTO_CLOSER} mil, vende ${RAMPA_CLOSER.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil por mês. Entra quando a meta exige.`,
-    `Consultor comercial (projetos maiores): R$ ${CUSTO_CONS} mil, entra em ${MESES[MES_CONS - 1]} e vende ${RAMPA_CONS.join(', ').replace(/, (\d+)$/, ' e depois $1')} mil.`,
     `Custos com comissão incluída.`,
     `Recebimento no mês seguinte à venda.`,
     `Investimento inicial de R$ ${fmt(M.c.invest)} mil no mês 2, para obras e móveis do escritório.`,
