@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Plano GP versão 1</title>
+<style>
+@page { size: A4 landscape; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+:root { --fundo: #e9edf0; --papel: #ffffff; --tinta: #1f2a30; color-scheme: light; }
+body { font-family: Helvetica, Arial, sans-serif; color: var(--tinta); font-size: 8.6pt; line-height: 1.35; background: var(--fundo); padding-block: 20px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.scroller { overflow-x: auto; }
+.scroller > * { margin-left: auto; margin-right: auto; }
+@media print { body { background: #fff; padding: 0; } .calc { display: none !important; } .page { box-shadow: none !important; margin: 0 !important; } }
+
+/* ---------- calculadora (só na tela) ---------- */
+.calc { width: 297mm; margin: 0 auto 20px; background: #fff; border-radius: 2mm; box-shadow: 0 1px 6px rgba(0,0,0,.15); padding: 7mm 10mm; }
+.calc .top { display: flex; justify-content: space-between; align-items: center; gap: 4mm; margin-bottom: 4mm; }
+.calc h2 { font-size: 13pt; color: #0B1F2A; margin: 0; }
+.calc .sub { color: #5f6b70; font-size: 8.4pt; margin-top: 1mm; }
+.btns { display: flex; gap: 2mm; flex-wrap: wrap; }
+button { font: inherit; font-size: 8.6pt; border: .5pt solid #b9c3c9; background: #fff; color: #0B1F2A; padding: 2mm 3.5mm; border-radius: 1.5mm; cursor: pointer; }
+button:hover { background: #f1f4f6; }
+button.sel { background: #0B1F2A; color: #fff; border-color: #0B1F2A; }
+button.apply { background: #2c6e1f; color: #fff; border-color: #2c6e1f; font-weight: 700; }
+button.apply:hover { background: #245a19; }
+.cgrid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 6mm; }
+.inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 5mm; align-content: start; }
+.inputs .grp { grid-column: 1 / -1; font-weight: 700; color: #0B1F2A; font-size: 9pt; border-bottom: .5pt solid #e4eaed; padding: 1.5mm 0 1mm; margin-top: 1mm; }
+.fld label { display: block; color: #5f6b70; font-size: 7.8pt; margin-bottom: .8mm; }
+.fld .in { display: flex; align-items: center; border: .5pt solid #c8d1d6; border-radius: 1.5mm; overflow: hidden; }
+.fld .in span { white-space: nowrap; padding: 0 2mm; color: #5f6b70; font-size: 8pt; background: #f4f6f7; align-self: stretch; display: flex; align-items: center; }
+.fld input { border: none; outline: none; font: inherit; font-size: 9.5pt; padding: 1.6mm 2mm; width: 100%; color: #0B1F2A; }
+.prev { display: flex; flex-direction: column; gap: 3mm; }
+.pk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5mm; }
+.pk div { background: #eef3f6; border-radius: 1.5mm; padding: 2mm 3mm; }
+.pk span { display: block; color: #5f6b70; font-size: 7.6pt; } .pk b { font-size: 12pt; color: #0B1F2A; }
+.pk .red { background: #fcebeb; } .pk .red span, .pk .red b { color: #a32d2d; }
+.pk .g { background: #eaf6e4; } .pk .g b { color: #2c6e1f; }
+.hint { color: #5f6b70; font-size: 7.8pt; }
+.state { font-size: 8pt; color: #a32d2d; min-height: 4mm; }
+
+/* ---------- páginas ---------- */
+.page { width: 297mm; height: 210mm; margin: 0 auto 20px; background: #fff; padding: 9mm 10mm; box-shadow: 0 1px 6px rgba(0,0,0,.15);
+        display: flex; flex-direction: column; gap: 3mm; overflow: hidden; page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+.band { background: #0B1F2A; color: #fff; padding: 2.6mm 4.5mm; border-radius: 2mm; display: flex; justify-content: space-between; align-items: flex-end; }
+.band .k { color: #89e800; font-size: 7.4pt; font-weight: 700; letter-spacing: .08em; }
+.band h1 { font-size: 15pt; margin: .5mm 0 0; }
+.band .s { color: #c9d6cf; font-size: 7.8pt; text-align: right; }
+.row { display: grid; gap: 3mm; min-height: 0; }
+.kpis { grid-template-columns: repeat(5, 1fr); }
+.kpi { background: #eef3f6; border-radius: 2mm; padding: 2.2mm 3.5mm; }
+.kpi .l { color: #5f6b70; font-size: 7.5pt; }
+.kpi .v { font-size: 14pt; font-weight: 700; color: #0B1F2A; line-height: 1.25; }
+.kpi .d { color: #5f6b70; font-size: 7.3pt; }
+.kpi.g { background: #eaf6e4; } .kpi.g .v { color: #2c6e1f; }
+.kpi.red { background: #fcebeb; } .kpi.red .v, .kpi.red .l, .kpi.red .d { color: #a32d2d; }
+.card { border: .5pt solid #d5dcdf; border-radius: 2mm; padding: 3mm 3.8mm; display: flex; flex-direction: column; min-height: 0; background: #fff; }
+.card h2 { font-size: 10pt; color: #0B1F2A; margin: 0 0 2mm; }
+.r2 { grid-template-columns: 1.15fr 1fr; flex: 1.2; }
+.r3 { grid-template-columns: repeat(4, 1fr); flex: 1; }
+.chart { flex: 1; min-height: 0; } .chart svg { width: 100%; height: 100%; display: block; }
+.cleg { display: flex; gap: 5mm; font-size: 7.8pt; color: #4a4a48; margin-bottom: 1mm; }
+.cleg i { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: -.4mm; }
+.cleg i.ln { height: .8mm; width: 5mm; vertical-align: .6mm; border-radius: 0; }
+.cnote { color: #5f6b70; font-size: 7.2pt; margin-top: 1mm; }
+table { border-collapse: collapse; width: 100%; }
+.qt th { background: #0B1F2A; color: #fff; font-size: 8pt; padding: 2mm 2mm; text-align: right; }
+.qt th:first-child { text-align: left; }
+.qt td { padding: 2.2mm 2mm; text-align: right; border-bottom: .5pt solid #e4eaed; font-size: 9pt; }
+.qt td.l { text-align: left; color: #1f2a30; }
+.qt tr.res td { background: #eaf6e4; font-weight: 700; color: #2c6e1f; border-bottom: none; }
+.qt tr.neg td.v { color: #a32d2d; }
+.qt td:last-child { background: #f4f6f7; }
+.qt tr.res td:last-child { background: #dcefd2; }
+.qt tr.cx td { background: #e3effb; color: #0c447c; font-weight: 700; border-bottom: .5pt solid #fff; }
+.qt tr.cx td:last-child { background: #d2e5f8; }
+.qnote { color: #5f6b70; font-size: 7.4pt; margin-top: auto; padding-top: 2mm; }
+.etapa ul { margin: 0; padding-left: 4mm; flex: 1; } .etapa li { margin: 0 0 1.2mm; } .etapa li::marker { color: #3e9b2f; }
+.eh { display: flex; align-items: center; gap: 2.5mm; font-weight: 700; color: #0B1F2A; font-size: 9.2pt; margin-bottom: 2mm; }
+.eh .q { background: #0B1F2A; color: #89e800; border-radius: 1.5mm; padding: .6mm 2mm; font-size: 8.6pt; }
+.ef { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; border-top: .5pt solid #e4eaed; padding-top: 2mm; }
+.ef span { display: block; color: #5f6b70; font-size: 7.3pt; } .ef b { font-size: 10pt; color: #0B1F2A; }
+.gantt { table-layout: fixed; font-size: 7.9pt; }
+.gantt th { background: #0B1F2A; color: #fff; font-weight: 700; font-size: 8pt; padding: 1.8mm 0; text-align: center; }
+.gantt th.l, .gantt td.l { text-align: left; padding-left: 2.5mm; width: 36%; }
+.gantt th.v, .gantt td.v { width: 10%; text-align: center; }
+.gantt td { border-bottom: .5pt solid #e4eaed; padding: .55mm 1.2mm; text-align: center; }
+.gantt td .bar { height: 3.6mm; border-radius: .8mm; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 7.6pt; font-weight: 700; }
+.gantt tr.mk td { color: #2c6e1f; font-size: 8pt; }
+.gantt tr.tot td { background: #0B1F2A; color: #fff; font-weight: 700; padding: 1.4mm 1.2mm; border: none; }
+.leg { display: flex; gap: 5mm; font-size: 7.8pt; color: #5f6b70; margin-top: 2mm; }
+.leg i { display: inline-block; width: 3mm; height: 3mm; border-radius: .6mm; margin-right: 1.2mm; vertical-align: -.4mm; }
+.r4 { grid-template-columns: 1fr 1fr 1fr; flex: 0 0 auto; }
+.gr { display: grid; grid-template-columns: 4mm 1fr auto; align-items: center; gap: 2mm; padding: .8mm 0; border-bottom: .5pt solid #eef3f6; }
+.gr i { width: 3mm; height: 3mm; border-radius: .6mm; }
+.gr b { color: #0B1F2A; }
+.gr.tot { grid-template-columns: 1fr auto; border-bottom: none; font-weight: 700; padding-top: 2mm; }
+.card ul.p { margin: 0; padding-left: 4mm; } .card ul.p li { margin: 0 0 1.6mm; } .card ul.p li::marker { color: #3e9b2f; }
+.green { background: #f4f8f2; border-color: #cfe3c6; } .green h2 { color: #2c6e1f; }
+</style>
+</head>
+<body>
+
+
+
+<div class="scroller">
+<!-- ================= CALCULADORA ================= -->
+<section class="calc">
+ <div class="top">
+  <div><h2>Calculadora de cenários</h2>
+   <div class="sub">Mude as variáveis e veja o resultado ao lado. Para levar o cenário às duas páginas, clique em "Aplicar a todo o plano".</div></div>
+  <div class="btns">
+   <button data-cen="cons">Conservador</button>
+   <button data-cen="base" class="sel">Base</button>
+   <button data-cen="otim">Otimista</button>
+   <button id="reset">Voltar ao cenário original</button>
+   <button id="apply" class="apply">Aplicar a todo o plano</button>
+  </div>
+ </div>
+ <div class="cgrid">
+  <div class="inputs" id="inputs"></div>
+  <div class="prev">
+   <div class="pk" id="pk"></div>
+   <div class="card" style="height: 64mm;">
+    <div class="cleg"><span><i style="background:#2a78d6"></i>Faturamento do quarter</span><span><i class="ln" style="background:#e34948"></i>Saldo de caixa acumulado no fim do quarter</span></div>
+    <div class="chart" id="pchart"></div>
+   </div>
+   <table class="qt" id="ptable"></table>
+   <div class="state" id="state"></div>
+  </div>
+ </div>
+</section>
+
+<!-- ================= PÁGINA 1 ================= -->
+<div class="page">
+ <div class="band"><div><div class="k">GRUPO GP · GERAÇÃO PRÓPRIA · CAMPINAS</div>
+  <h1>Planejamento 2027 por etapas</h1></div>
+  <div class="s">Faturamento, despesas e resultado por quarter<br><span id="cenName">Cenário base</span> · versão de 29/11/2026</div></div>
+ <div class="row kpis" id="kpis"></div>
+ <div class="row r2">
+  <div class="card"><h2>Faturamento e caixa por quarter (R$ mil)</h2>
+   <div class="cleg"><span><i style="background:#2a78d6"></i>Faturamento do quarter</span><span><i class="ln" style="background:#e34948"></i>Saldo de caixa acumulado no fim do quarter</span></div>
+   <div class="chart" id="chart1"></div>
+   <div class="cnote" id="cnote"></div>
+  </div>
+  <div class="card"><h2>Resultado por quarter (R$ mil)</h2>
+   <table class="qt" id="qt1"></table>
+   <div class="qnote">A margem de contribuição já desconta equipamento, obra e impostos e entra no caixa no mês seguinte à venda.</div>
+  </div>
+ </div>
+ <div class="row r3" id="etapas"></div>
+</div>
+
+<!-- ================= PÁGINA 2 ================= -->
+<div class="page">
+ <div class="band"><div><div class="k">GRUPO GP · GERAÇÃO PRÓPRIA · CAMPINAS</div>
+  <h1>Equipe e custos por etapa — 2027</h1></div>
+  <div class="s">Custo total mensal de cada item (R$ mil)<br><span id="cenName2">Cenário base</span> · versão de 29/11/2026</div></div>
+ <div class="card" style="flex: 1 1 auto;">
+  <h2>Quem entra e quando (custo por mês, em R$ mil)</h2>
+  <table class="gantt" id="gantt"></table>
+  <div class="leg"><span><i style="background:#0B1F2A"></i>Sócios</span><span><i style="background:#2a78d6"></i>Comercial</span><span><i style="background:#3e9b2f"></i>Obras</span><span><i style="background:#8a96a0"></i>Estrutura</span></div>
+ </div>
+ <div class="row r4">
+  <div class="card"><h2>Despesas operacionais no ano</h2><div id="grupos"></div></div>
+  <div class="card"><h2>Premissas</h2><ul class="p" id="premissas"></ul></div>
+  <div class="card green"><h2>Fica com a matriz</h2><ul class="p">
+   <li>Engenharia, homologação na concessionária e ART.</li>
+   <li>Compras, logística e entrega de equipamentos.</li>
+   <li>Financeiro, financiamento ao cliente e administrativo de vendas.</li>
+   <li>Parte do pós-venda.</li>
+  </ul></div>
+ </div>
+</div>
+
+</div>
+<script>
+/* ===================== PREMISSAS FIXAS ===================== */
+const RAMPA = [50, 120, 250];        // venda do vendedor: 1º, 2º e 3º mês em diante (R$ mil)
+const CUSTO_CONSULTOR = 10;          // R$ mil/mês
+const FORMA = [[50,150,300],[400,500,600],[680,730,790],[870,930,1000]]; // formato do crescimento dentro do quarter
+const APOIO = [                      // equipe de apoio e estrutura fixas por etapa: [item, grupo, R$ mil, mês início, mês fim]
+  ["Assistente comercial 1", "comercial", 3, 1, 12],
+  ["Assistente administrativo / pós-venda", "comercial", 3, 4, 12],
+  ["Supervisor de obras (gerente de projetos)", "obras", 8, 4, 12],
+  ["Assistente comercial 2", "comercial", 3, 7, 12],
+  ["Assistente de obras", "obras", 5, 7, 12],
+  ["Cowork", "estrutura", 2, 1, 3],
+  ["Carro", "estrutura", 2, 1, 12],
+  ["Custos variáveis", "estrutura", 2, 1, 12],
+];
+const MES_INVEST = 2;                // investimento inicial no mês 2 (Q1)
+const CORES = {gestao: "#0B1F2A", comercial: "#2a78d6", obras: "#3e9b2f", estrutura: "#8a96a0"};
+
+/* ===================== CENÁRIO ORIGINAL ===================== */
+const ORIGINAL = { q1: 600, q2: 1500, q3: 2400, q4: 3000, margem: 22, fabricio: 14, pedro: 7,
+                   aluguel: 8, mktPct: 1, mktMin: 1, invest: 20 };
+const FATOR = { cons: 0.7, base: 1, otim: 1.5 };
+const NOMES = { cons: "Cenário conservador", base: "Cenário base", otim: "Cenário otimista", custom: "Cenário personalizado" };
+
+const CAMPOS = [
+  ["grp", "Faturamento por quarter"],
+  ["q1", "Q1", "R$ mil"], ["q2", "Q2", "R$ mil"], ["q3", "Q3", "R$ mil"], ["q4", "Q4", "R$ mil"],
+  ["grp", "Margem e sócios"],
+  ["margem", "Margem de contribuição", "%"], ["fabricio", "Salário do Fabrício", "R$ mil"],
+  ["pedro", "Salário do Pedro", "R$ mil"],
+  ["grp", "Estrutura"],
+  ["aluguel", "Aluguel + escritório (a partir do Q2)", "R$ mil"], ["invest", "Investimento inicial (mês 2)", "R$ mil"],
+  ["mktPct", "Marketing sobre faturamento", "%"], ["mktMin", "Marketing mínimo por mês", "R$ mil"],
+];
+
+/* ===================== MODELO ===================== */
+function modelo(c) {
+  const qs = [c.q1, c.q2, c.q3, c.q4];
+  const fat = [];
+  qs.forEach((tot, q) => { const f = FORMA[q], s = f[0] + f[1] + f[2]; f.forEach(v => fat.push(tot * v / s)); });
+  const venda = k => k < 0 ? 0 : RAMPA[Math.min(k, 2)];
+  // engenharia reversa: Fabrício vende desde o mês 1; contrata consultor quando falta capacidade
+  const hires = [];
+  const cap = m => venda(m) + hires.reduce((a, h) => a + venda(m - h), 0);
+  for (let m = 0; m < 12; m++) { let g = 0; while (cap(m) < fat[m] - 1e-6 && g++ < 50) hires.push(Math.max(0, m - 2)); }
+  hires.sort((a, b) => a - b);
+  const itens = [
+    ["Fabrício — diretor comercial e vendedor", "gestao", c.fabricio, 1, 12],
+    ["Pedro — tecnologia, pessoas e governança", "gestao", c.pedro, 1, 12],
+    ...hires.map((h, i) => [`Consultor ${i + 1}`, "comercial", CUSTO_CONSULTOR, h + 1, 12]),
+    ...APOIO,
+    ["Aluguel + escritório", "estrutura", c.aluguel, 4, 12],
+  ];
+  const fixo = Array.from({length: 12}, (_, m) => itens.reduce((a, it) => a + (m + 1 >= it[3] && m + 1 <= it[4] ? it[2] : 0), 0));
+  const mkt = fat.map(f => Math.max(c.mktMin, c.mktPct / 100 * f));
+  const desp = fixo.map((f, m) => f + mkt[m]);
+  const mg = c.margem / 100;
+  const saldo = []; let acc = 0;
+  for (let m = 0; m < 12; m++) { acc += (m ? mg * fat[m - 1] : 0) - desp[m] - (m + 1 === MES_INVEST ? c.invest : 0); saldo.push(acc); }
+  const minS = Math.min(...saldo, 0), minM = saldo.indexOf(Math.min(...saldo));
+  const Q = [0, 1, 2, 3].map(q => {
+    const r = [3*q, 3*q+1, 3*q+2], F = r.reduce((a, i) => a + fat[i], 0), D = r.reduce((a, i) => a + desp[i], 0);
+    return { fat: F, desp: D, mg: mg * F, res: mg * F - D, caixa: saldo[3*q+2], fixo: fixo[3*q],
+             cons: hires.filter(h => h <= 3*q+2).length, novos: hires.filter(h => h >= 3*q && h <= 3*q+2) };
+  });
+  const ano = { fat: fat.reduce((a, b) => a + b, 0), desp: desp.reduce((a, b) => a + b, 0) };
+  ano.mg = mg * ano.fat; ano.res = ano.mg - ano.desp;
+  return { c, fat, hires, itens, fixo, mkt, desp, saldo, minS, minM, Q, ano };
+}
+
+/* ===================== FORMATAÇÃO ===================== */
+const fmt = (v, d = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const num = v => fmt(v, Math.round(v * 10) % 10 ? 1 : 0);
+const mi = v => Math.abs(v) >= 1000 ? `R$ ${fmt(v / 1000, 1)} mi` : `R$ ${fmt(v)} mil`;
+const QN = ["Q1", "Q2", "Q3", "Q4"];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+
+/* ===================== GRÁFICO (SVG) ===================== */
+function grafico(el, M) {
+  // barras de faturamento por quarter + linha vermelha do saldo de caixa, com destaque no ponto mais baixo
+  const W = 640, H = 300, pl = 46, pr = 14, pt = 28, pb = 40;
+  const fat = M.Q.map(q => q.fat), cx = M.Q.map(q => q.caixa);
+  const top = Math.max(...fat, ...cx) * 1.16;
+  const bot = Math.min(Math.min(...cx) * 1.9, -top * 0.14);
+  const y = v => pt + (top - v) / (top - bot) * (H - pt - pb);
+  const step = (W - pl - pr) / 4, bw = step * 0.46, xc = i => pl + step * i + step / 2;
+  const unit = top > 4000 ? 1000 : top > 1500 ? 500 : 250;
+  let s = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial">`;
+  for (let t = Math.ceil(bot / unit) * unit || 0; t <= top; t += unit)
+    s += `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}" stroke="${t ? '#ecebe6' : '#b4b2a9'}" stroke-width="${t ? .8 : 1.2}"/><text x="${pl - 6}" y="${y(t) + 3.5}" font-size="10" fill="#6b6a65" text-anchor="end">${fmt(t + 0)}</text>`;
+  fat.forEach((v, i) => {
+    s += `<rect x="${xc(i) - bw / 2}" y="${y(v)}" width="${bw}" height="${y(0) - y(v)}" rx="3" fill="#2a78d6"/>`;
+    s += `<text x="${xc(i)}" y="${y(v) - 7}" font-size="12.5" font-weight="700" fill="#111" text-anchor="middle">${mi(v).replace('R$ ', '')}</text>`;
+    s += `<text x="${xc(i)}" y="${H - 9}" font-size="11.5" font-weight="700" fill="#0B1F2A" text-anchor="middle">${QN[i]}</text>`;
+  });
+  const minI = cx.indexOf(Math.min(...cx));
+  const pts = cx.map((v, i) => [xc(i), y(v)]);
+  s += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#e34948" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach((p, i) => {
+    const v = cx[i], dest = i === minI && v < 0;
+    s += `<circle cx="${p[0]}" cy="${p[1]}" r="${dest ? 7 : 4.8}" fill="#e34948" stroke="#fff" stroke-width="2"/>`;
+    s += `<text x="${p[0] + (v < 0 ? 0 : 0)}" y="${v < 0 ? p[1] + 19 : p[1] - 11}" font-size="${dest ? 12 : 11}" font-weight="700" fill="${v < 0 ? '#a32d2d' : '#111'}" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">${fmt(v)}</text>`;
+  });
+  el.innerHTML = s + `</svg>`;
+}
+
+function tabela(el, M) {
+  // ordem: faturamento, despesas, margem, caixa no fim do quarter (azul), resultado (verde, por último)
+  const linha = (n, vals, ano, cls, d) =>
+    `<tr${cls ? ` class="${cls}"` : ''}><td class="l">${n}</td>${vals.map(v => `<td class="v">${fmt(v, d)}</td>`).join('')}<td class="v"><b>${fmt(ano, d)}</b></td></tr>`;
+  el.innerHTML = `<tr><th>&nbsp;</th>${QN.map(q => `<th>${q}</th>`).join('')}<th>Ano</th></tr>`
+    + linha("Faturamento", M.Q.map(q => q.fat), M.ano.fat, "", 0)
+    + linha("Despesas operacionais", M.Q.map(q => q.desp), M.ano.desp, "", 1)
+    + linha(`Margem de contribuição (${fmt(M.c.margem)}%)`, M.Q.map(q => q.mg), M.ano.mg, "", 1)
+    + linha("Caixa no fim do quarter", M.Q.map(q => q.caixa), M.saldo[11], "cx", 0)
+    + linha("Resultado", M.Q.map(q => q.res), M.ano.res, "res", 1);
+}
+
+/* ===================== PÁGINAS ===================== */
+function paginas(M, nome) {
+  document.getElementById("cenName").textContent = nome;
+  document.getElementById("cenName2").textContent = nome;
+  document.getElementById("kpis").innerHTML = `
+   <div class="kpi"><div class="l">Faturamento 2027</div><div class="v">${mi(M.ano.fat)}</div><div class="d">${M.hires.length + 1} vendedores no fim do ano</div></div>
+   <div class="kpi"><div class="l">Margem de contribuição (${fmt(M.c.margem)}%)</div><div class="v">${mi(M.ano.mg)}</div><div class="d">líquida de impostos</div></div>
+   <div class="kpi"><div class="l">Despesas operacionais</div><div class="v">${mi(M.ano.desp)}</div><div class="d">equipe, estrutura e marketing</div></div>
+   <div class="kpi g"><div class="l">Resultado do ano</div><div class="v">${mi(M.ano.res)}</div></div>
+   <div class="kpi red"><div class="l">Maior exposição de caixa</div><div class="v">${mi(-M.minS)}</div><div class="d">no ${QN[Math.floor(M.minM / 3)]}</div></div>`;
+  grafico(document.getElementById("chart1"), M);
+  document.getElementById("cnote").textContent = `Caixa inclui o investimento inicial de R$ ${fmt(M.c.invest)} mil. Caixa no fim de 2027: R$ ${fmt(M.saldo[11])} mil.`;
+  tabela(document.getElementById("qt1"), M);
+
+  const fixos = [
+    ["Pedro e Fabrício (gerente e vendedor) com 1 assistente comercial", "Cowork e carro", "Estruturação do escritório e do ponto de eletromobilidade", "Rede de instaladores homologados e supervisão das obras"],
+    ["Escritório e ponto de eletromobilidade em operação", "Assistente administrativo / pós-venda", "Supervisor de obras (gerente de projetos)"],
+    ["Assistente comercial 2", "Assistente de obras"],
+    [],
+  ];
+  const titulos = ["Etapa 1 · início enxuto", "Etapa 2 · escritório presencial", "Etapa 3 · reforço comercial e de obras", "Etapa 4 · equipe completa"];
+  document.getElementById("etapas").innerHTML = M.Q.map((q, i) => {
+    const novos = M.hires.map((h, k) => [h, k]).filter(([h]) => h >= 3 * i && h <= 3 * i + 2)
+                         .map(([h, k]) => `Consultor ${k + 1} (entra em ${MESES[h]})`);
+    const lis = [...fixos[i], ...novos];
+    if (i === 3) lis.push(`Fabrício + ${q.cons} consultores`);
+    return `<div class="card etapa"><div class="eh"><span class="q">${QN[i]}</span><span>${titulos[i]}</span></div>
+      <ul>${lis.map(t => `<li>${t}</li>`).join('')}</ul>
+      <div class="ef"><div><span>Faturamento</span><b>${mi(q.fat)}</b></div><div><span>Custo fixo/mês</span><b>R$ ${num(q.fixo)} mil</b></div></div></div>`;
+  }).join('');
+
+  // página 2: quem entra e quando, por quarter
+  let g = `<tr><th class="l">Item</th><th class="v">R$ mil/mês</th>${QN.map(q => `<th>${q}</th>`).join('')}</tr>`;
+  M.itens.forEach(([n, grp, v, a, b]) => {
+    const cells = [0, 1, 2, 3].map(q => {
+      const meses = [1, 2, 3].map(k => 3 * q + k).filter(m => m >= a && m <= b).length;
+      if (!meses) return "<td></td>";
+      const lbl = meses === 3 ? "" : `${meses} ${meses === 1 ? "mês" : "meses"}`;
+      return `<td><div class="bar" style="background:${CORES[grp]};${meses < 3 ? `margin-left:${(3 - meses) / 3 * 100}%;` : ''}">${lbl}</div></td>`;
+    }).join('');
+    g += `<tr><td class="l">${n}</td><td class="v">${num(v)}</td>${cells}</tr>`;
+  });
+  g += `<tr class="mk"><td class="l">Marketing (R$ ${fmt(M.c.mktMin)} mil ou ${fmt(M.c.mktPct)}% do faturamento)</td><td class="v">variável</td>${[0, 1, 2, 3].map(q => `<td>${num(M.mkt.slice(3*q, 3*q+3).reduce((a, b) => a + b, 0))} no quarter</td>`).join('')}</tr>`;
+  g += `<tr class="tot"><td class="l">Despesas operacionais do quarter</td><td class="v"></td>${M.Q.map(q => `<td>${fmt(q.desp, 1)}</td>`).join('')}</tr>`;
+  document.getElementById("gantt").innerHTML = g;
+
+  const soma = grp => M.itens.filter(it => it[1] === grp).reduce((a, it) => a + it[2] * (Math.min(it[4], 12) - it[3] + 1), 0);
+  const gr = [["Sócios", "gestao"], ["Comercial", "comercial"], ["Obras", "obras"], ["Estrutura", "estrutura"]];
+  document.getElementById("grupos").innerHTML = gr.map(([n, k]) => `<div class="gr"><i style="background:${CORES[k]}"></i><span>${n}</span><b>R$ ${fmt(soma(k))} mil</b></div>`).join('')
+    + `<div class="gr"><i style="background:#c9d6cf"></i><span>Marketing</span><b>R$ ${fmt(M.mkt.reduce((a, b) => a + b, 0))} mil</b></div>`
+    + `<div class="gr tot"><span>Total no ano</span><b>R$ ${fmt(M.ano.desp)} mil</b></div>`;
+  document.getElementById("premissas").innerHTML = [
+    `Cada vendedor (Fabrício e consultores) vende 50, 120 e depois 250 mil por mês.`,
+    `Consultor: R$ ${CUSTO_CONSULTOR} mil, com comissão incluída. Entra quando a meta exige.`,
+    `Recebimento no mês seguinte à venda.`,
+    `Investimento inicial de R$ ${fmt(M.c.invest)} mil no mês 2, para obras e móveis do escritório.`,
+  ].map(t => `<li>${t}</li>`).join('');
+}
+
+/* ===================== CALCULADORA ===================== */
+let atual = { ...ORIGINAL }, cenario = "base";
+const box = document.getElementById("inputs");
+box.innerHTML = CAMPOS.map(f => f[0] === "grp" ? `<div class="grp">${f[1]}</div>` :
+  `<div class="fld"><label for="f_${f[0]}">${f[1]}</label><div class="in"><input id="f_${f[0]}" type="number" step="any" min="0"><span>${f[2]}</span></div></div>`).join('');
+
+function preencher(c) { CAMPOS.forEach(f => { if (f[0] !== "grp") document.getElementById("f_" + f[0]).value = c[f[0]]; }); }
+function ler() {
+  const c = {}; let ok = true;
+  CAMPOS.forEach(f => { if (f[0] === "grp") return; const v = parseFloat(document.getElementById("f_" + f[0]).value); if (isNaN(v) || v < 0) ok = false; c[f[0]] = isNaN(v) ? 0 : v; });
+  return ok ? c : null;
+}
+function previa() {
+  const c = ler(), st = document.getElementById("state");
+  if (!c) { st.textContent = "Preencha todos os campos com números positivos."; return; }
+  st.textContent = "";
+  const M = modelo(c);
+  document.getElementById("pk").innerHTML = `
+   <div><span>Faturamento</span><b>${mi(M.ano.fat)}</b></div>
+   <div class="g"><span>Resultado do ano</span><b>${mi(M.ano.res)}</b></div>
+   <div class="red"><span>Maior exposição de caixa</span><b>${mi(-M.minS)} · ${QN[Math.floor(M.minM / 3)]}</b></div>`;
+  grafico(document.getElementById("pchart"), M);
+  tabela(document.getElementById("ptable"), M);
+  return M;
+}
+document.querySelectorAll("[data-cen]").forEach(b => b.onclick = () => {
+  cenario = b.dataset.cen; const f = FATOR[cenario];
+  const c = { ...ORIGINAL, q1: ORIGINAL.q1 * f, q2: ORIGINAL.q2 * f, q3: ORIGINAL.q3 * f, q4: ORIGINAL.q4 * f };
+  preencher(c); marcar(); previa();
+});
+function marcar() { document.querySelectorAll("[data-cen]").forEach(b => b.classList.toggle("sel", b.dataset.cen === cenario)); }
+box.addEventListener("input", () => { cenario = "custom"; marcar(); previa(); });
+document.getElementById("reset").onclick = () => { cenario = "base"; preencher(ORIGINAL); marcar(); previa(); paginas(modelo(ORIGINAL), NOMES.base); };
+document.getElementById("apply").onclick = () => { const c = ler(); if (!c) return previa(); paginas(modelo(c), NOMES[cenario]); };
+
+preencher(ORIGINAL); previa(); paginas(modelo(ORIGINAL), NOMES.base);
+</script>
+
+</body>
+</html>
