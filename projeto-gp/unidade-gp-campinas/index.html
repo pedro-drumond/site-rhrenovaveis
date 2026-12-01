@@ -139,7 +139,7 @@ table { border-collapse: collapse; width: 100%; }
 <div class="page">
  <div class="band"><div><div class="k">GRUPO GP · GERAÇÃO PRÓPRIA · CAMPINAS</div>
   <h1>Planejamento 2027 por etapas</h1></div>
-  <div class="s">Faturamento, despesas e resultado por quarter<br><span id="cenName">Cenário base</span> · versão de 29/11/2026</div></div>
+  <div class="s">Faturamento, despesas e resultado por quarter<br><span id="cenName">Cenário base</span> · versão de 01/12/2026</div></div>
  <div class="row kpis" id="kpis"></div>
  <div class="row r2">
   <div class="card"><h2>Faturamento e caixa por quarter (R$ mil)</h2>
@@ -159,7 +159,7 @@ table { border-collapse: collapse; width: 100%; }
 <div class="page">
  <div class="band"><div><div class="k">GRUPO GP · GERAÇÃO PRÓPRIA · CAMPINAS</div>
   <h1>Equipe e custos por etapa — 2027</h1></div>
-  <div class="s">Custo total mensal de cada item (R$ mil)<br><span id="cenName2">Cenário base</span> · versão de 29/11/2026</div></div>
+  <div class="s">Custo total mensal de cada item (R$ mil)<br><span id="cenName2">Cenário base</span> · versão de 01/12/2026</div></div>
  <div class="card" style="flex: 1 1 auto;">
   <h2>Quem entra e quando (custo por mês, em R$ mil)</h2>
   <table class="gantt" id="gantt"></table>
@@ -199,8 +199,8 @@ const MES_INVEST = 2;                // investimento inicial no mês 2 (Q1)
 const CORES = {gestao: "#0B1F2A", comercial: "#2a78d6", obras: "#3e9b2f", estrutura: "#8a96a0"};
 
 /* ===================== CENÁRIO ORIGINAL ===================== */
-const ORIGINAL = { q1: 620, q2: 1770, q3: 2550, q4: 2910, margem: 20, fabricio: 14, pedro: 7,
-                   aluguel: 8, mktPct: 1, mktMin: 1, invest: 20 };
+const ORIGINAL = { q1: 620, q2: 1770, q3: 2550, q4: 2910, margem: 25, fabricio: 15, pedro: 7,
+                   aluguel: 10, mktPct: 1, mktMin: 1, invest: 20 };
 const FATOR = { cons: 0.7, base: 1, otim: 1.5 };
 const NOMES = { cons: "Cenário conservador", base: "Cenário base", otim: "Cenário otimista", custom: "Cenário personalizado" };
 
