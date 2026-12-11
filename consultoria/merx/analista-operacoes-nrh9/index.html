@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Analista de Operações · Finalistas</title>
+<title>Merx Energia · Finalistas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -28,7 +28,17 @@
   .bt.vazio { background: #fff; color: var(--azul); }
   .bt:hover { background: var(--azul2); border-color: var(--azul2); color: #fff; }
   .bt:focus-visible { outline: 3px solid var(--azul2); outline-offset: 2px; }
-  details { margin-top: 16px; }
+  .vaga { background: var(--card); border: 1.5px solid var(--azul); border-radius: 14px; }
+  .vaga > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; padding: 20px 24px; }
+  .vaga > summary::-webkit-details-marker { display: none; }
+  .vaga > summary::after { content: "+"; font-size: 22px; font-weight: 700; color: var(--azul); margin-left: auto; }
+  .vaga[open] > summary::after { content: "−"; }
+  .vaga > summary:focus-visible { outline: 3px solid var(--azul2); outline-offset: 2px; border-radius: 14px; }
+  .vt { font-size: 19px; font-weight: 700; color: var(--azul); }
+  .vs { font-size: 13.5px; color: var(--suave); }
+  .lista { display: grid; gap: 14px; padding: 0 16px 18px; }
+  .lista .cand { background: var(--fundo); }
+  .cand details { margin-top: 16px; }
   summary { list-style: none; }
   summary::-webkit-details-marker { display: none; }
   .parecer { margin-top: 16px; border-top: 1px solid var(--linha); padding-top: 16px; }
@@ -45,14 +55,17 @@
 <header>
   <div class="wrap">
     <div class="marca">RH Renováveis</div>
-    <h1>Analista de Operações</h1>
-    <p class="sub">Merx Energia · Recife/PE · 4 candidatos finalistas</p>
+    <h1>Finalistas das vagas</h1>
+    <p class="sub">Merx Energia · Recife/PE · Clique na vaga para ver os candidatos</p>
   </div>
 </header>
 
 <main>
   <div class="wrap">
 
+    <details class="vaga">
+      <summary><span class="vt">Analista de Operações</span><span class="vs">4 candidatos · RHRN-095</span></summary>
+      <div class="lista">
     <section class="cand">
       <h2>Ana Paula de Souza e Silva</h2>
       <p class="info">Jaboatão dos Guararapes/PE · Tecnóloga em Recursos Humanos · Técnica em Administração</p>
@@ -159,6 +172,78 @@
         </div>
       </details>
     </section>
+      </div>
+    </details>
+
+    <details class="vaga">
+      <summary><span class="vt">Assistente de Operações Administrativas</span><span class="vs">3 candidatos · RHRN-102</span></summary>
+      <div class="lista">
+    <section class="cand">
+      <h2>Hadassa Vitória Gomes da Silva</h2>
+      <p class="info">Recife/PE · Gestão de Recursos Humanos · MBA em Rotinas e Cálculos Trabalhistas</p>
+      <div class="botoes">
+        <a class="bt cheio" href="testes/teste-comportamental-hadassa.pdf" target="_blank" rel="noopener">Teste comportamental</a>
+        <a class="bt cheio" href="curriculos/curriculo-hadassa.pdf" target="_blank" rel="noopener">Currículo</a>
+      </div>
+      <details>
+        <summary class="bt vazio">Parecer</summary>
+        <div class="parecer">
+          <h3>Qualificações técnicas</h3>
+          <ul><li>Quase 5 anos em departamento pessoal (Massape Distribuidora e Refricon Mercantil): admissão, rescisão, férias, 13º, folha, benefícios e ponto eletrônico.</li><li>Cálculo de comissão de vendas para a folha, entrega de EPIs, participação na CIPA e organização documental do setor.</li><li>Sistemas Sênior, Domínio/Onvio, Alterdata, TOTVS e Excel.</li></ul>
+          <h3>Perfil comportamental</h3>
+          <p>Muito organizada e constante, cumpre o que assume sem precisar de cobrança. Muito calma e equilibrada sob pressão. Mais reservada, trabalha bem com foco e conferência.</p>
+          <h3>Por que é indicado(a) para a vaga</h3>
+          <p>É o perfil mais forte em departamento pessoal, que a Merx apontou como a maior carência. Na entrevista, mostrou iniciativa para identificar pendências e agir antes de virarem problema, e já teve contato com exames ocupacionais e segurança do trabalho.</p>
+          <h3>Pretensão</h3>
+          <p>R$ 2.100.</p>
+        </div>
+      </details>
+    </section>
+    <section class="cand">
+      <h2>Ranekessy Lima da Silva</h2>
+      <p class="info">Recife/PE · Gestão de Recursos Humanos · Ciências Contábeis</p>
+      <div class="botoes">
+        <a class="bt cheio" href="testes/teste-comportamental-ranekessy.pdf" target="_blank" rel="noopener">Teste comportamental</a>
+        <a class="bt cheio" href="curriculos/curriculo-ranekessy.pdf" target="_blank" rel="noopener">Currículo</a>
+      </div>
+      <details>
+        <summary class="bt vazio">Parecer</summary>
+        <div class="parecer">
+          <h3>Qualificações técnicas</h3>
+          <ul><li>Assistente de departamento pessoal em hotel e em escritório contábil: admissões, demissões, folha, ponto, férias, rescisões e benefícios.</li><li>Obrigações trabalhistas: eSocial, FGTS Digital e DCTFWeb. Sistema Domínio.</li><li>Antes, assistente de RH com recrutamento, triagem e treinamentos.</li></ul>
+          <h3>Perfil comportamental</h3>
+          <p>Organizado e focado em prazos e conformidade. Mais reservado e prático. Funciona melhor com rotina definida.</p>
+          <h3>Por que é indicado(a) para a vaga</h3>
+          <p>Tem a parte de DP e de obrigações trabalhistas bem desenvolvida, inclusive o envio ao governo. Na entrevista, mostrou autonomia nas rotinas e experiência com contratos e levantamento de compras.</p>
+          <h3>Pretensão</h3>
+          <p>R$ 2.200 a R$ 2.500.</p>
+        </div>
+      </details>
+    </section>
+    <section class="cand">
+      <h2>Pedro Augusto Alves Martiniano da Silva</h2>
+      <p class="info">Jaboatão dos Guararapes/PE · Administração na UFPE (em andamento) · Técnico em Logística</p>
+      <div class="botoes">
+        <a class="bt cheio" href="testes/teste-comportamental-pedro-augusto.pdf" target="_blank" rel="noopener">Teste comportamental</a>
+        <a class="bt cheio" href="curriculos/curriculo-pedro-augusto.pdf" target="_blank" rel="noopener">Currículo</a>
+      </div>
+      <details>
+        <summary class="bt vazio">Parecer</summary>
+        <div class="parecer">
+          <h3>Qualificações técnicas</h3>
+          <ul><li>Analista de departamento pessoal (ESPRO): admissões, controle de jornada e horas extras, cálculos de férias e rescisões, benefícios e prestação de contas em planilhas.</li><li>Antes, apoio ao financeiro (cobrança e contas a pagar) e estágio administrativo com organização de contratos e documentações.</li><li>Excel avançado e Pacote Office.</li></ul>
+          <h3>Perfil comportamental</h3>
+          <p>Organizado, cuidadoso e firme para cobrar e se posicionar. Equilibrado sob pressão. Prefere fazer uma coisa por vez e com calma.</p>
+          <h3>Por que é indicado(a) para a vaga</h3>
+          <p>Une departamento pessoal, apoio ao financeiro e organização de contratos, que é o desenho da vaga. Na entrevista, contou que conduziu o setor na ausência da chefia, resolvendo o que aparecia.</p>
+          <h3>Pretensão</h3>
+          <p>R$ 2.200 a R$ 3.000.</p>
+        </div>
+      </details>
+    </section>
+      </div>
+    </details>
+
 
   </div>
 </main>
