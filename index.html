@@ -81,6 +81,14 @@ header{background:#fff;border-bottom:1px solid var(--rule);position:sticky;top:0
 .nums b{display:block;font-weight:300;font-size:44px;line-height:1;letter-spacing:-.02em;color:#fff}
 .nums span{display:block;margin-top:12px;font-size:13.5px;color:#AFC0DD;max-width:24ch}
 
+/* recrutamento operacional */
+.oper{display:grid;grid-template-columns:5fr 7fr;gap:72px;align-items:center}
+.oper p{margin:20px 0 32px;font-size:16.5px}
+.oper-f{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.oper-f figure{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/5}
+.oper-f img{width:100%;height:100%;object-fit:cover}
+.oper-f figcaption{position:absolute;inset:auto 0 0;padding:44px 14px 13px;color:#fff;font-weight:600;font-size:14.5px;line-height:1.3;background:linear-gradient(transparent,rgba(7,14,32,.85))}
+
 /* método */
 .pilares{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 .pilares div{background:#fff;border:1px solid var(--rule);border-top:3px solid var(--navy);padding:32px 34px}
@@ -147,6 +155,7 @@ footer a{display:block;margin-bottom:8px}
 footer a:hover{color:#fff}
 .legal{margin-top:56px;padding-top:20px;border-top:1px solid #1A2643;font-size:12px;color:#6F7D98;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
+@media (max-width:1140px){.menu{gap:17px;font-size:11.5px;letter-spacing:.05em}}
 @media (max-width:980px){
  .wrap{padding:0 22px}
  .menu a.opc{display:none}
@@ -169,6 +178,9 @@ footer a:hover{color:#fff}
  .nums div:nth-child(-n+2){border-bottom:1px solid rgba(255,255,255,.16)}
  .nums b{font-size:34px}
  .pilares{grid-template-columns:1fr}
+ .oper{grid-template-columns:1fr;gap:36px}
+ .oper-f{gap:10px}
+ .oper-f figcaption{font-size:12.5px;padding:36px 10px 10px}
  .gov-g{grid-template-columns:1fr;gap:28px}
  .gov-foto{height:340px;max-width:280px}
  .foto{height:240px;margin-bottom:28px}
@@ -190,6 +202,7 @@ footer a:hover{color:#fff}
    <b>RH</b><span>RENOVÁVEIS</span>
   </a>
   <nav class="menu">
+   <a class="opc" href="/operacional">Operacional</a>
    <a class="opc" href="#metodo">Método</a>
    <a class="opc" href="#governanca">Governança</a>
    <a class="opc" href="#imprensa">Imprensa</a>
@@ -235,6 +248,21 @@ footer a:hover{color:#fff}
    <div><b>+370</b><span>empresas atendidas</span></div>
    <div><b>+1.700</b><span>processos seletivos executados</span></div>
    <div><b>9,6</b><span>de NPS médio dos clientes</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="operacional">
+ <div class="wrap oper">
+  <div>
+   <h2>Recrutamento Operacional</h2>
+   <p>Profissionais para obras e indústrias, de ajudantes a encarregados, por projeto ou de forma contínua.</p>
+   <a class="btn" href="/operacional">Conhecer o serviço</a>
+  </div>
+  <div class="oper-f">
+   <figure><img src="/operacional/img/construcao.jpg" alt="Profissional de colete e capacete na estrutura de uma obra"><figcaption>Construção civil</figcaption></figure>
+   <figure><img src="/operacional/img/solda.jpg" alt="Soldador trabalhando em estrutura metálica"><figcaption>Solda</figcaption></figure>
+   <figure><img src="/operacional/img/producao.jpg" alt="Operador em linha de produção industrial"><figcaption>Produção</figcaption></figure>
   </div>
  </div>
 </section>
